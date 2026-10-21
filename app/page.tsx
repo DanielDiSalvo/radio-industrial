@@ -4,6 +4,7 @@ import Header from "./components/Header";
 import AudioConsole from "./components/AudioConsole";
 import FeaturedEpisodes from "./components/FeaturedEpisodes";
 import { useRadio } from "./components/RadioProvider";
+import Image from "next/image";
 
 const genres = [
   "Industrial",
@@ -19,6 +20,7 @@ const genres = [
 
 export default function Home() {
   const {
+    currentTrack,
     isPlayerOpen,
     isPlaying,
     volume,
@@ -117,22 +119,36 @@ export default function Home() {
               </h2>
 
               <div className="mt-6 flex items-center gap-5">
-                <div
-                  aria-hidden="true"
-                  className="flex size-24 shrink-0 items-center justify-center border border-border bg-surface font-display text-4xl text-accent"
-                >
-                  RI
+                <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden border border-border bg-surface">
+                  {currentTrack.cover ? (
+                    <Image
+                      src={currentTrack.cover}
+                      alt={`Portada de ${currentTrack.title}, de ${currentTrack.artist}`}
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="font-display text-4xl text-accent"
+                    >
+                      RI
+                    </span>
+                  )}
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
-                    Ahora suena
+                    {isPlaying ? "Ahora suena" : "Tema seleccionado"}
                   </p>
+
                   <h3 className="mt-2 font-display text-2xl font-semibold">
-                    Suicide Commando
+                    {currentTrack.artist}
                   </h3>
-                  <p className="mt-1 text-xs text-muted">
-                    Selección de la noche
+
+                  <p className="mt-1 text-sm text-muted">
+                    {currentTrack.title}
                   </p>
                 </div>
               </div>

@@ -34,7 +34,7 @@ export default function AudioConsole({
   onTogglePlayback,
   onVolumeChange,
 }: AudioConsoleProps) {
-  const { currentTime, duration, seek } = useRadio();
+  const { currentTrack, currentTime, duration, seek } = useRadio();
 
   return (
     <section
@@ -58,15 +58,13 @@ export default function AudioConsole({
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_160px_180px]">
           {/* Reproducción y posición */}
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
-              Señal 001 / Demo
-            </p>
+            <p className="mt-1 text-sm text-muted">{currentTrack.artist}</p>
 
             <h2
               id="console-title"
-              className="mt-2 font-mono text-sm uppercase tracking-[0.2em] sm:text-lg"
+              className="mt-2 font-display text-2xl font-semibold sm:text-3xl"
             >
-              Sesión industrial
+              {currentTrack.title}
             </h2>
 
             <div className="mt-5 flex items-center gap-4 sm:gap-6">

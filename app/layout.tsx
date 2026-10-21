@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Oswald } from "next/font/google";
 import "./globals.css";
 import RadioProvider from "./components/RadioProvider";
+import PersistentPlayer from "./components/PersistentPlayer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,7 +32,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${oswald.variable} antialiased`}
     >
       <body>
-        <RadioProvider>{children}</RadioProvider>
+        <RadioProvider>
+          {children}
+          <PersistentPlayer />
+        </RadioProvider>
       </body>
     </html>
   );

@@ -9,19 +9,37 @@ import {
   type ReactNode,
 } from "react";
 
+type AudioTrack = {
+  id: string;
+  title: string;
+  artist: string;
+  src: string;
+  cover: string | null;
+};
+
+const demoTrack: AudioTrack = {
+  id: "suicide-commando-murder",
+  title: "Murder",
+  artist: "Suicide Commando",
+  src: "/audio/demo-industrial.mp3",
+  cover: "/images/stored-images.jpg",
+};
+
 type RadioContextValue = {
   isPlayerOpen: boolean;
   isPlaying: boolean;
+  isLoading: boolean;
   volume: number;
   error: string | null;
+  currentTime: number;
+  duration: number;
+  analyser: AnalyserNode | null;
+  currentTrack: AudioTrack;
   startListening: () => void;
   stopListening: () => void;
   togglePlayback: () => void;
   setVolume: (volume: number) => void;
-  currentTime: number;
-  duration: number;
   seek: (seconds: number) => void;
-  analyser: AnalyserNode | null;
 };
 
 type AudioGraph = {
@@ -36,15 +54,18 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const playRequestRef = useRef(0);
   const isStartingRef = useRef(false);
+  const audioGraphRef = useRef<AudioGraph | null>(null);
 
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [volume, updateVolume] = useState(70);
   const [error, setError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const audioGraphRef = useRef<AudioGraph | null>(null);
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
+
+  const currentTrack = demoTrack;
 
   useEffect(() => {
     if (audioRef.current) {
@@ -103,7 +124,9 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
     }
 
     const requestId = ++playRequestRef.current;
+
     isStartingRef.current = true;
+    setIsLoading(true);
 
     try {
       const graph = getAudioGraph(audio);
@@ -113,6 +136,7 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
       // Ignora solicitudes canceladas al pausar o cerrar.
       if (requestId !== playRequestRef.current) return;
 
+      setIsLoading(false);
       setIsPlaying(false);
 
       if (
@@ -141,7 +165,9 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
     isStartingRef.current = false;
 
     audioRef.current?.pause();
+
     setIsPlaying(false);
+    setIsLoading(false);
   }
 
   function stopListening() {
@@ -190,23 +216,25 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
   return (
     <RadioContext.Provider
       value={{
+        currentTrack,
         isPlayerOpen,
         isPlaying,
+        isLoading,
         volume,
         error,
         currentTime,
         duration,
+        analyser,
         seek,
         startListening,
         stopListening,
         togglePlayback,
         setVolume,
-        analyser,
       }}
     >
       <audio
         ref={audioRef}
-        src="/audio/demo-industrial.mp3"
+        src={currentTrack.src}
         preload="metadata"
         playsInline
         onPlaying={(event) => {
@@ -214,6 +242,7 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
 
           if (!audio.paused) {
             setIsPlaying(true);
+            setIsLoading(false);
             setError(null);
           }
 
@@ -221,25 +250,38 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
             setDuration(audio.duration);
           }
         }}
-        onPause={() => setIsPlaying(false)}
+        onWaiting={(event) => {
+          if (!event.currentTarget.paused) {
+            setIsLoading(true);
+          }
+        }}
+        onPause={() => {
+          setIsPlaying(false);
+          setIsLoading(false);
+        }}
         onEnded={() => {
           isStartingRef.current = false;
           setIsPlaying(false);
+          setIsLoading(false);
         }}
         onError={() => {
           playRequestRef.current += 1;
           isStartingRef.current = false;
+
           setIsPlaying(false);
+          setIsLoading(false);
           setError(
             "No pudimos cargar el audio de la demo. Revisá que el archivo esté disponible.",
           );
         }}
         onLoadedMetadata={(event) => {
           const value = event.currentTarget.duration;
+
           setDuration(Number.isFinite(value) ? value : 0);
         }}
         onDurationChange={(event) => {
           const value = event.currentTarget.duration;
+
           setDuration(Number.isFinite(value) ? value : 0);
         }}
         onTimeUpdate={(event) => {
