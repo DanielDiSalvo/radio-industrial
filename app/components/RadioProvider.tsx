@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
-type AudioTrack = {
+export type AudioTrack = {
   id: string;
   title: string;
   artist: string;
@@ -17,7 +17,7 @@ type AudioTrack = {
   cover: string | null;
 };
 
-const demoTrack: AudioTrack = {
+export const demoTrack: AudioTrack = {
   id: "suicide-commando-murder",
   title: "Murder",
   artist: "Suicide Commando",
@@ -35,6 +35,7 @@ type RadioContextValue = {
   duration: number;
   analyser: AnalyserNode | null;
   currentTrack: AudioTrack;
+  playTrack: (track: AudioTrack) => void;
   startListening: () => void;
   stopListening: () => void;
   togglePlayback: () => void;
@@ -55,7 +56,9 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
   const playRequestRef = useRef(0);
   const isStartingRef = useRef(false);
   const audioGraphRef = useRef<AudioGraph | null>(null);
+  const currentTrackRef = useRef<AudioTrack>(demoTrack);
 
+  const [currentTrack, setCurrentTrack] = useState<AudioTrack>(demoTrack);
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -65,7 +68,16 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
   const [duration, setDuration] = useState(0);
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
 
-  const currentTrack = demoTrack;
+  useEffect(() => {
+    const audio = audioRef.current;
+
+    if (!audio) return;
+
+    // La fuente se administra desde el provider para poder cambiarla
+    // e iniciar la reproducción directamente desde el clic del usuario.
+    audio.src = currentTrackRef.current.src;
+    audio.load();
+  }, []);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -116,11 +128,16 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
     setIsPlayerOpen(true);
     setError(null);
 
-    // Evita iniciar varias solicitudes mientras carga.
     if (!audio.paused || isStartingRef.current) return;
 
     if (audio.ended) {
       audio.currentTime = 0;
+      setCurrentTime(0);
+    }
+
+    // Permite reintentar si la carga anterior falló.
+    if (audio.error) {
+      audio.load();
     }
 
     const requestId = ++playRequestRef.current;
@@ -133,9 +150,10 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
 
       await Promise.all([graph.context.resume(), audio.play()]);
     } catch (playError) {
-      // Ignora solicitudes canceladas al pausar o cerrar.
+      // Una solicitud anterior no debe modificar el audio seleccionado.
       if (requestId !== playRequestRef.current) return;
 
+      audio.pause();
       setIsLoading(false);
       setIsPlaying(false);
 
@@ -146,9 +164,7 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setError(
-        "No pudimos reproducir la demo. Verificá el archivo e intentá nuevamente.",
-      );
+      setError("No pudimos reproducir el audio. Intentá nuevamente.");
     } finally {
       if (requestId === playRequestRef.current) {
         isStartingRef.current = false;
@@ -170,11 +186,43 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }
 
+  function playTrack(track: AudioTrack) {
+    const audio = audioRef.current;
+
+    if (!audio) return;
+
+    const selectedTrack = currentTrackRef.current;
+    const isSameTrack =
+      selectedTrack.id === track.id && selectedTrack.src === track.src;
+
+    // Si ya está seleccionado, conserva la posición y reanuda.
+    if (isSameTrack) {
+      startListening();
+      return;
+    }
+
+    pauseAudio();
+
+    currentTrackRef.current = track;
+    setCurrentTrack(track);
+    setCurrentTime(0);
+    setDuration(0);
+    setError(null);
+
+    // Conservamos el mismo elemento de audio y el mismo analizador.
+    audio.src = track.src;
+    audio.load();
+
+    void playAudio();
+  }
+
   function stopListening() {
     pauseAudio();
 
-    if (audioRef.current) {
-      audioRef.current.currentTime = 0;
+    const audio = audioRef.current;
+
+    if (audio && audio.readyState > 0) {
+      audio.currentTime = 0;
     }
 
     setCurrentTime(0);
@@ -225,6 +273,7 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
         currentTime,
         duration,
         analyser,
+        playTrack,
         seek,
         startListening,
         stopListening,
@@ -234,7 +283,6 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
     >
       <audio
         ref={audioRef}
-        src={currentTrack.src}
         preload="metadata"
         playsInline
         onPlaying={(event) => {
@@ -255,23 +303,33 @@ export default function RadioProvider({ children }: { children: ReactNode }) {
             setIsLoading(true);
           }
         }}
-        onPause={() => {
-          setIsPlaying(false);
-          setIsLoading(false);
+        onPause={(event) => {
+          // Ignora una pausa anterior si ya arrancó otro audio.
+          if (event.currentTarget.paused) {
+            setIsPlaying(false);
+
+            if (!isStartingRef.current) {
+              setIsLoading(false);
+            }
+          }
         }}
-        onEnded={() => {
+        onEnded={(event) => {
+          if (!event.currentTarget.ended) return;
+
           isStartingRef.current = false;
           setIsPlaying(false);
           setIsLoading(false);
         }}
-        onError={() => {
+        onError={(event) => {
+          if (!event.currentTarget.error) return;
+
           playRequestRef.current += 1;
           isStartingRef.current = false;
 
           setIsPlaying(false);
           setIsLoading(false);
           setError(
-            "No pudimos cargar el audio de la demo. Revisá que el archivo esté disponible.",
+            "No pudimos cargar el audio. Revisá que el archivo esté disponible.",
           );
         }}
         onLoadedMetadata={(event) => {
