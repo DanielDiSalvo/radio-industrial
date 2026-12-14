@@ -5,6 +5,7 @@ import AudioConsole from "./components/AudioConsole";
 import FeaturedEpisodes from "./components/FeaturedEpisodes";
 import { useRadio } from "./components/RadioProvider";
 import Image from "next/image";
+import LatestArticles from "./components/LatestArticles";
 
 const genres = [
   "Industrial",
@@ -199,6 +200,7 @@ export default function Home() {
         </div>
       </section>
       <FeaturedEpisodes />
+      <LatestArticles />
     </main>
   );
 }
