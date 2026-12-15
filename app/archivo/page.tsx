@@ -275,7 +275,7 @@ export default function ArchivePage() {
 
                 const number = String(
                   episodes
-                    .filter((item) => item.audio === null)
+                    .filter((item) => item.id !== "demo-reproduccion")
                     .findIndex((item) => item.id === episode.id) + 1,
                 ).padStart(2, "0");
 
