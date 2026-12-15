@@ -8,8 +8,8 @@ const episodes = [
     description:
       "Ritmos, máquinas y la energía de la pista. Un recorrido por el EBM clásico y contemporáneo.",
     duration: "58:24",
-    artwork: "bg-[linear-gradient(135deg,#555_0%,#161818_45%,#090a0a_70%)]",
     number: "01",
+    texturePosition: "left top",
   },
   {
     id: "maquinas-y-ruido",
@@ -18,9 +18,8 @@ const episodes = [
     description:
       "Exploraciones sonoras entre el industrial, el noise y sus raíces. Influencias, discos y contexto.",
     duration: "1:12:08",
-    artwork:
-      "bg-[radial-gradient(circle_at_center,#555_0%,#151717_45%,#090a0a_70%)]",
     number: "02",
+    texturePosition: "center center",
   },
   {
     id: "archivo-oscuro",
@@ -29,9 +28,8 @@ const episodes = [
     description:
       "Joyas, rarezas y material de la escena. Un viaje por el pasado y el presente del sonido subterráneo.",
     duration: "1:04:17",
-    artwork:
-      "bg-[linear-gradient(90deg,#090a0a_0%,#444_50%,#111313_55%,#090a0a_100%)]",
     number: "03",
+    texturePosition: "right bottom",
   },
 ];
 
@@ -48,6 +46,7 @@ export default function FeaturedEpisodes() {
             className="font-display text-3xl font-bold uppercase sm:text-4xl"
           >
             En la frecuencia
+            <span className="text-accent">.</span>
           </h2>
 
           <div
@@ -56,22 +55,26 @@ export default function FeaturedEpisodes() {
           />
 
           <p className="max-w-xs font-mono text-[10px] uppercase leading-5 tracking-wider text-muted">
-            Programas, especiales y archivo sonoro de Radio Industrial.
+            Programas, especiales y archivo sonoro de Static Ritual.
           </p>
         </div>
+
+        <p className="mb-5 font-mono text-[9px] uppercase tracking-wider text-muted">
+          Catálogo de ejemplo · Contenido por confirmar
+        </p>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {episodes.map((episode) => (
             <article
               key={episode.id}
-              className="flex min-w-0 flex-col border border-border bg-surface/40 p-4 transition-colors hover:border-muted"
+              className="flex min-w-0 flex-col border border-border bg-surface p-4 shadow-[inset_0_1px_0_#ffffff08] transition-colors hover:border-accent"
             >
               <div className="mb-4 flex items-center justify-between gap-3">
                 <p className="font-mono text-[10px] uppercase tracking-widest text-accent">
                   {episode.category}
                 </p>
 
-                <span className="font-mono text-[10px] text-muted">
+                <span className="shrink-0 font-mono text-[10px] text-muted">
                   EP. {episode.number}
                 </span>
               </div>
@@ -79,17 +82,25 @@ export default function FeaturedEpisodes() {
               <div className="flex flex-1 gap-4">
                 <div
                   aria-hidden="true"
-                  className={`relative flex w-24 shrink-0 items-end overflow-hidden border border-border p-3 sm:w-28 ${episode.artwork}`}
+                  className="relative flex w-24 shrink-0 items-end overflow-hidden border border-foreground/20 p-3 shadow-[inset_0_0_16px_#0008] sm:w-28"
+                  style={{
+                    backgroundColor: "#090909",
+                    backgroundBlendMode: "normal, luminosity",
+                    backgroundImage:
+                      "linear-gradient(180deg, #0000, #0007), url('/images/metal-texture-rust.png')",
+                    backgroundSize: "auto, 440px 440px",
+                    backgroundPosition: `center, ${episode.texturePosition}`,
+                  }}
                 >
-                  <span className="absolute inset-y-0 right-0 w-2 bg-accent" />
+                  <span className="absolute inset-y-0 right-0 w-2 bg-accent shadow-[-2px_0_8px_#0008]" />
 
-                  <span className="font-display text-5xl font-bold text-white/40">
+                  <span className="industrial-ink relative font-display text-5xl font-bold text-foreground/85">
                     {episode.number}
                   </span>
                 </div>
 
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <h3 className="font-display text-2xl font-semibold">
+                  <h3 className="break-words font-display text-2xl font-semibold">
                     {episode.title}
                   </h3>
 
@@ -107,7 +118,7 @@ export default function FeaturedEpisodes() {
                       <span aria-hidden="true">↗</span>
                     </Link>
 
-                    <span className="font-mono text-[10px] text-muted">
+                    <span className="font-mono text-[10px] tabular-nums text-muted">
                       {episode.duration}
                     </span>
                   </div>
@@ -119,8 +130,33 @@ export default function FeaturedEpisodes() {
 
         <aside
           aria-labelledby="next-broadcast-title"
-          className="mt-5 flex flex-col gap-5 border border-border bg-surface/40 p-5 sm:flex-row sm:items-center sm:justify-between"
+          className="relative mt-6 flex flex-col gap-5 border border-foreground/20 p-6 shadow-[inset_0_0_0_3px_#0007,0_5px_16px_#0006] sm:flex-row sm:items-center sm:justify-between"
+          style={{
+            backgroundColor: "#090909",
+            backgroundBlendMode: "normal, luminosity",
+            backgroundImage:
+              "linear-gradient(#0004, #0004), url('/images/metal-texture-rust.png')",
+            backgroundSize: "auto, 640px 640px",
+          }}
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2 flex flex-col justify-between"
+          >
+            {[0, 1].map((row) => (
+              <div key={row} className="flex justify-between">
+                {[0, 1].map((column) => (
+                  <span
+                    key={column}
+                    className="flex size-2 items-center justify-center rounded-full border border-foreground/25 bg-black shadow-[inset_0_1px_1px_#ffffff30]"
+                  >
+                    <span className="h-px w-1 -rotate-45 bg-foreground/40" />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
             <h3
               id="next-broadcast-title"
@@ -132,20 +168,24 @@ export default function FeaturedEpisodes() {
               Próxima transmisión
             </h3>
 
-            <div className="sm:border-l sm:border-border sm:pl-6">
+            <div className="sm:border-l sm:border-foreground/20 sm:pl-6">
               <p className="font-mono text-xs">Viernes · 22:00</p>
+
               <p className="mt-1 text-xs text-muted">
                 Especial: Sonidos de la fábrica
               </p>
-              <p className="mt-1 font-mono text-[9px] text-muted">
-                Horario de Buenos Aires
+
+              <p className="mt-2 font-mono text-[9px] uppercase leading-5 tracking-wider text-muted">
+                Buenos Aires · Agenda de ejemplo
+                <br />
+                Fecha y horario por confirmar
               </p>
             </div>
           </div>
 
           <Link
             href="/programacion"
-            className="inline-flex min-h-11 items-center gap-3 font-mono text-xs text-accent underline underline-offset-4 hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-3 font-mono text-xs text-accent underline underline-offset-4 transition-colors hover:text-foreground"
           >
             Ver programación
             <span aria-hidden="true">→</span>

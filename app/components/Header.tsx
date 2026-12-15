@@ -15,6 +15,39 @@ type HeaderProps = {
   activePath?: string;
 };
 
+function StaticRitualMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 64 64"
+      className="size-10 shrink-0 text-accent sm:size-12"
+    >
+      <g fill="none" stroke="currentColor" strokeWidth="4">
+        <circle
+          cx="32"
+          cy="32"
+          r="25"
+          strokeDasharray="31 8.27"
+          transform="rotate(-81 32 32)"
+        />
+
+        <circle
+          cx="32"
+          cy="32"
+          r="15"
+          strokeDasharray="19 4.56"
+          transform="rotate(-81 32 32)"
+        />
+      </g>
+
+      <path d="M28 0h8v64h-8z" fill="var(--background)" />
+
+      <path d="M30 0h4v64h-4z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export default function Header({ onListen, activePath = "/" }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -28,25 +61,32 @@ export default function Header({ onListen, activePath = "/" }: HeaderProps) {
   }
 
   return (
-    <header className="relative z-20 border-b border-border bg-background">
-      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-6 px-5 lg:px-8">
+    <header
+      className="relative z-20 border-b border-border"
+      style={{
+        backgroundColor: "#090909",
+        backgroundBlendMode: "normal, luminosity",
+        backgroundImage:
+          "linear-gradient(#0006, #0006), url('/images/metal-texture-rust.png')",
+        backgroundSize: "auto, 640px 640px",
+      }}
+    >
+      {" "}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-foreground/10"
+      />
+      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:min-h-24 lg:px-8">
         <Link
           href="/"
           onClick={closeMenu}
-          className="flex min-w-0 items-center gap-3"
-          aria-label="Radio Industrial — Inicio"
+          className="flex min-w-0 items-center gap-2.5 sm:gap-3"
+          aria-label="Static Ritual — Inicio"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-9 shrink-0 items-center gap-1 text-accent"
-          >
-            {[16, 30, 22, 36, 18].map((height, index) => (
-              <span key={index} className="w-1 bg-current" style={{ height }} />
-            ))}
-          </span>
+          <StaticRitualMark />
 
-          <span className="font-display text-2xl font-bold uppercase sm:text-3xl">
-            Radio Industrial
+          <span className="whitespace-nowrap font-display text-2xl font-bold uppercase leading-none tracking-tight sm:text-3xl">
+            Static Ritual
           </span>
         </Link>
 
@@ -60,8 +100,10 @@ export default function Header({ onListen, activePath = "/" }: HeaderProps) {
                   <Link
                     href={href}
                     aria-current={isActive ? "page" : undefined}
-                    className={`inline-block border-b-2 py-2 transition-colors hover:text-accent ${
-                      isActive ? "border-accent" : "border-transparent"
+                    className={`inline-flex min-h-11 items-center border-b-2 py-2 transition-colors hover:text-accent ${
+                      isActive
+                        ? "border-accent text-foreground"
+                        : "border-transparent text-muted"
                     }`}
                   >
                     {label}
@@ -75,9 +117,9 @@ export default function Header({ onListen, activePath = "/" }: HeaderProps) {
         <button
           type="button"
           onClick={handleListen}
-          className="hidden border border-accent px-5 py-3 font-mono text-xs uppercase tracking-wider text-accent transition-colors hover:bg-accent hover:text-white lg:block"
+          className="hidden min-h-12 shrink-0 border border-accent px-5 font-mono text-xs uppercase tracking-wider text-accent transition-colors hover:bg-accent hover:text-white lg:block"
         >
-          Escuchar en vivo
+          Escuchar demo
         </button>
 
         <button
@@ -86,12 +128,11 @@ export default function Header({ onListen, activePath = "/" }: HeaderProps) {
           aria-controls="mobile-navigation"
           aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
           onClick={() => setIsMenuOpen((open) => !open)}
-          className="flex size-11 shrink-0 items-center justify-center border border-border text-2xl lg:hidden"
+          className="flex size-11 shrink-0 items-center justify-center border border-border text-2xl transition-colors hover:border-accent hover:text-accent lg:hidden"
         >
           <span aria-hidden="true">{isMenuOpen ? "×" : "☰"}</span>
         </button>
       </div>
-
       <nav
         id="mobile-navigation"
         aria-label="Navegación móvil"
@@ -108,8 +149,8 @@ export default function Header({ onListen, activePath = "/" }: HeaderProps) {
                   href={href}
                   onClick={closeMenu}
                   aria-current={isActive ? "page" : undefined}
-                  className={`flex min-h-11 items-center hover:text-accent ${
-                    isActive ? "text-accent" : ""
+                  className={`flex min-h-11 items-center transition-colors hover:text-accent ${
+                    isActive ? "text-accent" : "text-foreground"
                   }`}
                 >
                   {label}
@@ -122,9 +163,9 @@ export default function Header({ onListen, activePath = "/" }: HeaderProps) {
         <button
           type="button"
           onClick={handleListen}
-          className="mt-4 min-h-12 w-full bg-accent px-5 font-mono text-xs uppercase tracking-wider text-white hover:bg-accent-hover"
+          className="industrial-button mt-4 min-h-12 w-full px-5 font-mono text-xs uppercase tracking-wider"
         >
-          Escuchar en vivo
+          Escuchar Set
         </button>
       </nav>
     </header>

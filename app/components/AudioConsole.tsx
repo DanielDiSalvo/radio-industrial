@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useRadio } from "./RadioProvider";
 import SignalMeter from "./SignalMeter";
 
@@ -34,35 +35,71 @@ export default function AudioConsole({
   onTogglePlayback,
   onVolumeChange,
 }: AudioConsoleProps) {
-  const { currentTrack, currentTime, duration, seek } = useRadio();
+  const titleId = useId();
+  const volumeId = useId();
+
+  const { currentTrack, currentTime, duration, isLoading, seek } = useRadio();
+
+  const canSeek = Number.isFinite(duration) && duration > 0;
+
+  const position = canSeek ? Math.max(0, Math.min(currentTime, duration)) : 0;
+
+  const status = isLoading
+    ? isPlaying
+      ? "Reconectando…"
+      : "Cargando audio…"
+    : isPlaying
+      ? "Reproduciendo demo"
+      : "En pausa";
 
   return (
     <section
-      aria-labelledby="console-title"
-      className="border-b border-border bg-background px-5 py-6 lg:px-8"
+      aria-labelledby={titleId}
+      className="border-b border-border bg-background px-5 py-8 lg:px-8"
     >
-      <div className="relative mx-auto max-w-7xl border border-border bg-surface p-6 shadow-[inset_0_0_24px_#000] sm:p-8">
-        {/* Tornillos decorativos */}
+      <div
+        className="relative isolate mx-auto max-w-7xl border border-foreground/20 p-6 shadow-[inset_0_0_0_5px_#0008,0_0_0_3px_#090a0a,0_0_0_4px_#292d2c,0_16px_40px_#0009] sm:p-8"
+        style={{
+          backgroundColor: "#090909",
+          backgroundImage:
+            "linear-gradient(#0001, #0001), url('/images/metal-texture-rust.png')",
+          backgroundSize: "auto, 640px 640px",
+          backgroundBlendMode: "normal, luminosity",
+        }}
+      >
+        {/* Tornillos decorativos. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-3 flex flex-col justify-between"
+          className="pointer-events-none absolute inset-2.5 flex flex-col justify-between"
         >
           {[0, 1].map((row) => (
             <div key={row} className="flex justify-between">
-              <span className="size-2 rounded-full border border-border bg-black" />
-              <span className="size-2 rounded-full border border-border bg-black" />
+              {[0, 1].map((column) => (
+                <span
+                  key={column}
+                  className="flex size-3 items-center justify-center rounded-full border border-foreground/25 bg-black shadow-[inset_0_1px_2px_#ffffff40,0_1px_2px_#000]"
+                >
+                  <span className="h-px w-2 -rotate-45 bg-foreground/55" />
+                </span>
+              ))}
             </div>
           ))}
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_160px_180px]">
-          {/* Reproducción y posición */}
+          {/* Reproducción y posición. */}
           <div className="min-w-0">
-            <p className="mt-1 text-sm text-muted">{currentTrack.artist}</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-accent">
+              Static Ritual / Consola de audio
+            </p>
+
+            <p className="mt-4 break-words text-sm text-muted">
+              {currentTrack.artist}
+            </p>
 
             <h2
-              id="console-title"
-              className="mt-2 font-display text-2xl font-semibold sm:text-3xl"
+              id={titleId}
+              className="mt-2 break-words font-display text-2xl font-semibold sm:text-3xl"
             >
               {currentTrack.title}
             </h2>
@@ -71,14 +108,27 @@ export default function AudioConsole({
               <button
                 type="button"
                 onClick={onTogglePlayback}
-                aria-label={isPlaying ? "Pausar demo" : "Reproducir demo"}
-                className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent text-2xl text-black transition-colors hover:bg-accent-hover sm:size-20"
+                aria-label={
+                  isLoading
+                    ? "Cancelar carga y pausar audio"
+                    : isPlaying
+                      ? "Pausar demo"
+                      : "Reproducir demo"
+                }
+                className="flex size-16 shrink-0 items-center justify-center rounded-full border border-accent bg-accent text-2xl text-black shadow-[inset_0_1px_0_#ffffff30,0_4px_12px_#0008] transition-colors hover:bg-accent-hover sm:size-20"
               >
-                <span aria-hidden="true">{isPlaying ? "Ⅱ" : "▶"}</span>
+                {isLoading ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-6 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+                  />
+                ) : (
+                  <span aria-hidden="true">{isPlaying ? "Ⅱ" : "▶"}</span>
+                )}
               </button>
 
               <div className="min-w-0 flex-1">
-                {/* Onda decorativa; todavía no representa el MP3 */}
+                {/* Onda decorativa; no representa el archivo de audio. */}
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 600 80"
@@ -100,7 +150,7 @@ export default function AudioConsole({
                   ))}
                 </svg>
 
-                <div className="mt-2 flex items-center justify-between gap-3 font-mono text-[10px] text-muted">
+                <div className="mt-2 flex items-center justify-between gap-3 font-mono text-[10px] tabular-nums text-muted">
                   <span>{formatTime(currentTime)}</span>
                   <span>{formatTime(duration)}</span>
                 </div>
@@ -108,12 +158,12 @@ export default function AudioConsole({
                 <input
                   type="range"
                   aria-label="Posición de reproducción"
-                  aria-valuetext={`${formatTime(currentTime)} de ${formatTime(duration)}`}
+                  aria-valuetext={`${formatTime(position)} de ${formatTime(duration)}`}
                   min={0}
-                  max={duration > 0 ? duration : 1}
+                  max={canSeek ? duration : 1}
                   step={0.1}
-                  value={Math.min(currentTime, duration || 0)}
-                  disabled={duration <= 0}
+                  value={position}
+                  disabled={!canSeek}
                   onChange={(event) => seek(Number(event.target.value))}
                   className="h-11 w-full accent-accent disabled:opacity-40"
                 />
@@ -122,16 +172,16 @@ export default function AudioConsole({
 
             <p
               role="status"
-              className="mt-4 font-mono text-[10px] uppercase tracking-wider text-muted"
+              className="mt-4 font-mono text-[10px] uppercase leading-5 tracking-wider text-muted"
             >
-              {isPlaying ? "Reproduciendo demo" : "En pausa"}
+              {status}
             </p>
           </div>
 
-          {/* Volumen */}
-          <div className="border-t border-border pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+          {/* Volumen. */}
+          <div className="border-t border-foreground/15 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
             <label
-              htmlFor="console-volume"
+              htmlFor={volumeId}
               className="block font-mono text-[10px] uppercase tracking-widest text-muted"
             >
               Volumen · {volume}%
@@ -150,7 +200,7 @@ export default function AudioConsole({
                   )`,
                 }}
               >
-                <div className="relative size-full rounded-full border border-border bg-[radial-gradient(circle_at_35%_30%,#393d3d,#080909_70%)]">
+                <div className="relative size-full rounded-full border border-foreground/20 bg-[radial-gradient(circle_at_35%_30%,#303333,#050606_70%)] shadow-[inset_0_1px_2px_#ffffff20,0_3px_8px_#000]">
                   <span
                     className="absolute inset-1"
                     style={{
@@ -163,7 +213,7 @@ export default function AudioConsole({
               </div>
 
               <input
-                id="console-volume"
+                id={volumeId}
                 type="range"
                 min={0}
                 max={100}
@@ -175,7 +225,7 @@ export default function AudioConsole({
             </div>
           </div>
 
-          {/* Espectro real del audio */}
+          {/* Espectro real del audio. */}
           <SignalMeter />
         </div>
       </div>

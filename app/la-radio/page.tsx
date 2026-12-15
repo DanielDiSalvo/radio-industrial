@@ -106,6 +106,13 @@ export default function AboutPage() {
           </section>
 
           <section
+            style={{
+              backgroundColor: "#090909",
+              backgroundImage:
+                "linear-gradient(#0006, #0006), url('/images/metal-texture-rust.png')",
+              backgroundSize: "auto, 640px 640px",
+              backgroundBlendMode: "normal, luminosity",
+            }}
             aria-labelledby="genres-title"
             className="mt-8 border border-border p-6 sm:p-8"
           >
@@ -139,6 +146,13 @@ export default function AboutPage() {
           </section>
 
           <section
+            style={{
+              backgroundColor: "#090909",
+              backgroundImage:
+                "linear-gradient(#0006, #0006), url('/images/metal-texture-rust.png')",
+              backgroundSize: "auto, 640px 640px",
+              backgroundBlendMode: "normal, luminosity",
+            }}
             aria-labelledby="weekly-title"
             className="mt-8 grid gap-6 border border-border bg-surface/40 p-6 sm:p-8 lg:grid-cols-2 lg:items-center"
           >
@@ -175,6 +189,13 @@ export default function AboutPage() {
           </section>
 
           <section
+            style={{
+              backgroundColor: "#090909",
+              backgroundImage:
+                "linear-gradient(#0006, #0006), url('/images/metal-texture-rust.png')",
+              backgroundSize: "auto, 640px 640px",
+              backgroundBlendMode: "normal, luminosity",
+            }}
             aria-labelledby="join-title"
             className="mt-8 flex flex-col gap-6 border border-border p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between"
           >

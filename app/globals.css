@@ -3,13 +3,16 @@
 :root {
   color-scheme: dark;
 
-  --background: #090a0a;
+  --background: #050606;
   --foreground: #f2efe8;
-  --surface: #111313;
-  --muted: #a1a1a1;
-  --border: #343737;
+  --surface: #0b0d0d;
+  --muted: #a1a5a3;
+  --border: #303434;
   --accent: #ff2030;
   --accent-hover: #df1424;
+
+  /* Grano para los botones. */
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.5'/%3E%3C/svg%3E");
 }
 
 @theme inline {
@@ -52,4 +55,66 @@ button:not(:disabled) {
 ::selection {
   background: var(--accent);
   color: #fff;
+}
+
+/* Botón rojo con textura de tinta impresa. */
+.industrial-button {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--accent);
+  color: #fff;
+  transition: background-color 160ms ease;
+}
+
+.industrial-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: var(--texture-grain);
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.industrial-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .industrial-button:hover {
+    background-color: var(--accent-hover);
+  }
+}
+
+/* Desgaste de tinta para los elementos que conservan esta clase. */
+.industrial-ink {
+  --ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='wear' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 18 0 0 0 -5.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23wear)'/%3E%3C/svg%3E");
+
+  -webkit-mask-image: var(--ink-mask);
+  mask-image: var(--ink-mask);
+
+  -webkit-mask-size: 220px 220px;
+  mask-size: 220px 220px;
+
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+
+  mask-mode: alpha;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .industrial-button {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .industrial-ink {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }

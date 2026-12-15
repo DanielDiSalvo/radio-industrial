@@ -3,9 +3,9 @@
 import Header from "./components/Header";
 import AudioConsole from "./components/AudioConsole";
 import FeaturedEpisodes from "./components/FeaturedEpisodes";
-import { useRadio } from "./components/RadioProvider";
-import Image from "next/image";
 import LatestArticles from "./components/LatestArticles";
+import HeroPlayer from "./components/HeroPlayer";
+import { useRadio } from "./components/RadioProvider";
 
 const genres = [
   "Industrial",
@@ -21,7 +21,6 @@ const genres = [
 
 export default function Home() {
   const {
-    currentTrack,
     isPlayerOpen,
     isPlaying,
     volume,
@@ -37,36 +36,43 @@ export default function Home() {
 
       <section
         aria-labelledby="hero-title"
-        className="relative isolate overflow-hidden border-b border-border"
+        className="relative isolate overflow-hidden border-b border-border bg-background"
       >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[url('/images/hero-industrial.png')] bg-cover bg-center"
-        >
-          <div className="absolute inset-0 bg-black/40 lg:bg-black/20" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          <div className="absolute inset-0 bg-[url('/images/hero-industrial.png')] bg-cover bg-center brightness-[0.9] contrast-110" />
+          <div className="absolute inset-0 bg-black/25 lg:bg-[linear-gradient(90deg,rgba(0,0,0,0.7)_0%,rgba(0,0,0,0.25)_45%,rgba(0,0,0,0.05)_100%)]" />
         </div>
 
-        <div className="mx-auto grid min-h-140 max-w-7xl items-center gap-10 px-5 py-16 lg:grid-cols-[1.35fr_1fr] lg:px-8 lg:py-20">
-          <div>
-            <p className="mb-6 font-mono text-[10px] uppercase tracking-[0.22em] text-muted">
+        <div className="mx-auto grid min-h-140 max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.30fr)] lg:px-8 lg:py-20">
+          <div className="min-w-0">
+            <p className="mb-8 max-w-md font-mono text-[10px] uppercase leading-6 tracking-[0.2em] text-foreground/70">
               Buenos Aires / Radio online / Desde el underground
             </p>
 
             <h1
               id="hero-title"
-              className="font-display text-[clamp(3rem,7vw,6.5rem)] leading-[1.02] font-bold uppercase tracking-tight"
+              className="font-display text-[clamp(2.5rem,5.2vw,5rem)] font-bold uppercase leading-[1.12] tracking-tight"
             >
-              El sonido
-              <br />
-              del underground
-              <span className="text-accent">.</span>
+              <span className="block">
+                El
+                <span className="inline-block bg-accent px-2 text-black sm:px-3">
+                  sonido
+                </span>
+              </span>
+
+              <span className="block">del</span>
+
+              <span className="block">
+                underground
+                <span className="text-accent">.</span>
+              </span>
             </h1>
 
-            <p className="mt-6 font-mono text-xs uppercase tracking-[0.16em]">
+            <p className="mt-6 font-mono text-xs uppercase leading-6 tracking-[0.12em] text-foreground">
               Industrial / EBM / Dark electro
             </p>
 
-            <p className="mt-5 max-w-md text-sm leading-7 text-muted">
+            <p className="mt-5 max-w-md text-sm leading-7 text-foreground/75">
               Una señal independiente.
               <br />
               Música, historias y cultura de la escena oscura.
@@ -76,12 +82,16 @@ export default function Home() {
               <button
                 type="button"
                 onClick={isPlayerOpen ? stopListening : startListening}
-                className="min-h-14 bg-accent px-7 font-mono text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover"
+                className="industrial-button min-h-14 px-6 font-mono text-xs font-semibold uppercase tracking-widest sm:px-7 sm:text-sm"
               >
-                {isPlayerOpen ? "■ Detener emisión" : "▶ Escuchar en vivo"}
+                <span aria-hidden="true" className="mr-3">
+                  {isPlayerOpen ? "■" : "▶"}
+                </span>
+
+                {isPlayerOpen ? "Detener demo" : "Reproducir demo"}
               </button>
 
-              <p className="border-l border-border pl-5 font-mono text-[10px] uppercase leading-5 tracking-widest text-muted">
+              <p className="border-l border-border pl-5 font-mono text-[10px] uppercase leading-6 tracking-widest text-foreground/65">
                 Más que música.
                 <br />
                 Una comunidad.
@@ -89,90 +99,7 @@ export default function Home() {
             </div>
           </div>
 
-          {isPlayerOpen && (
-            <section
-              aria-labelledby="player-title"
-              className="w-full border border-border bg-background/95 p-5 shadow-2xl sm:p-6"
-            >
-              <div className="flex items-center justify-between gap-4">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-accent">
-                  ● Demo
-                </span>
-
-                <button
-                  type="button"
-                  onClick={stopListening}
-                  aria-label="Cerrar reproductor y detener audio"
-                  className="flex min-h-11 items-center gap-3 font-mono text-[10px] uppercase text-muted hover:text-foreground"
-                >
-                  Cerrar y detener
-                  <span className="text-2xl" aria-hidden="true">
-                    ×
-                  </span>
-                </button>
-              </div>
-
-              <h2
-                id="player-title"
-                className="mt-3 font-display text-3xl font-bold uppercase"
-              >
-                Sesión industrial
-              </h2>
-
-              <div className="mt-6 flex items-center gap-5">
-                <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden border border-border bg-surface">
-                  {currentTrack.cover ? (
-                    <Image
-                      src={currentTrack.cover}
-                      alt={`Portada de ${currentTrack.title}, de ${currentTrack.artist}`}
-                      fill
-                      sizes="96px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="font-display text-4xl text-accent"
-                    >
-                      RI
-                    </span>
-                  )}
-                </div>
-
-                <div className="min-w-0">
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
-                    {isPlaying ? "Ahora suena" : "Tema seleccionado"}
-                  </p>
-
-                  <h3 className="mt-2 font-display text-2xl font-semibold">
-                    {currentTrack.artist}
-                  </h3>
-
-                  <p className="mt-1 text-sm text-muted">
-                    {currentTrack.title}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-7 flex items-center justify-between border-t border-border pt-5">
-                <p
-                  role="status"
-                  className="font-mono text-[10px] uppercase tracking-wider text-muted"
-                >
-                  {isPlaying ? "Reproduciendo demo" : "En pausa"}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={togglePlayback}
-                  aria-label={isPlaying ? "Pausar demo" : "Reanudar demo"}
-                  className="flex size-14 items-center justify-center rounded-full border-2 border-accent text-xl text-accent transition-colors hover:bg-accent hover:text-white"
-                >
-                  <span aria-hidden="true">{isPlaying ? "Ⅱ" : "▶"}</span>
-                </button>
-              </div>
-            </section>
-          )}
+          <HeroPlayer />
         </div>
       </section>
 
@@ -187,7 +114,7 @@ export default function Home() {
         aria-label="Estilos musicales de la radio"
         className="border-b border-border"
       >
-        <div className="mx-auto flex max-w-7xl items-center gap-6 px-5 py-4 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:gap-6 lg:px-8">
           <p className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-widest text-accent">
             En la señal:
           </p>
@@ -199,6 +126,7 @@ export default function Home() {
           </ul>
         </div>
       </section>
+
       <FeaturedEpisodes />
       <LatestArticles />
     </main>
